@@ -24,7 +24,7 @@ _LAST_EVENT = {}
 _CHUNKS = {}
 
 ALLOWED_ORIGINS = {
-    "https://free-ai-tools.onrender.com",
+    "https://free-ai-tools-fagr.onrender.com",
     "https://zerx-backend.onrender.com",
     "https://best-free-ai-tool.netlify.app",
     "https://best-free-ai-tools.netlify.app",
