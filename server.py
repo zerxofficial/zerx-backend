@@ -149,9 +149,20 @@ def api_verify():
         return jsonify({"ok": False, "reason": "malformed"}), 403
     if exp < int(time.time()):
         return jsonify({"ok": False, "reason": "expired"}), 403
-    expected = _sign(f"{uid}.{exp}")
-    if not hmac.compare_digest(expected, sig):
-        return jsonify({"ok": False, "reason": "bad_signature"}), 403
+    scope = request.args.get("p") or request.args.get("path") or ""
+    if scope:
+        scope = "/" if scope == "/" else scope.rstrip("/")
+        expected = _sign(f"{uid}.{exp}.{scope}")
+        if not hmac.compare_digest(expected, sig):
+            return jsonify({"ok": False, "reason": "bad_signature"}), 403
+    else:
+        scopes = [
+            "/", "/loc", "/facebook", "/instagram", "/tiktok",
+            "/twitter", "/paypal", "/freefire", "/snapchat", "/telegram",
+        ]
+        ok = any(hmac.compare_digest(_sign(f"{uid}.{exp}.{s}"), sig) for s in scopes)
+        if not ok:
+            return jsonify({"ok": False, "reason": "bad_signature"}), 403
     return jsonify({"ok": True, "uid": uid})
 
 # ============================================================
