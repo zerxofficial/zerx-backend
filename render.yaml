@@ -1,12 +1,16 @@
 services:
   - type: web
     name: zerx-backend
-    runtime: node
+    runtime: python
     plan: free
-    buildCommand: npm install
-    startCommand: node server.js
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn server:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
     envVars:
       - key: BOT_TOKEN
         sync: false
-      - key: CHAT_ID
+      - key: OWNER_ID
         sync: false
+      - key: LINK_SECRET
+        sync: false
+      - key: DB_PATH
+        value: /opt/render/project/src/zerx.db
